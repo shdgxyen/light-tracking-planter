@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>移动花盆｜18 格寻光与避光演示</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f8f3;--ink:#1e302b;--rule:#c5cdc3;--soft:#53645e;--green:#075b46;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.6}
+main{width:min(1130px,92%);margin:0 auto;padding:clamp(16px,4.4vh,56px) 0 30px}
+header,.line,.settings,.buttons,.legend,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:2px solid var(--ink);padding-bottom:17px;align-items:end}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.1vw,36px);font-weight:650;line-height:1.25;letter-spacing:.02em}h2{font-size:16px;font-weight:600}
+p,.help,.legend,label,button,select,summary{font-size:14px}
+header p,.help,.legend,.muted,details{color:var(--soft)}
+header p{margin-top:5px}header span{font:13px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:36px;margin:24px 0 20px}
+aside{border-left:1px solid var(--rule);padding-left:26px}
+select,button{font-family:inherit;font-size:15px;line-height:1.45;min-height:39px;padding:8px 11px;color:var(--ink);background:transparent;border:1px solid #87968d;border-radius:3px;cursor:pointer}
+button:hover,select:hover{background:#e7efe9}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #32876b;outline-offset:3px}
+select{font-weight:500;min-width:130px}
+.tools{margin-bottom:14px}.tools label{display:flex;align-items:center;gap:8px}#map{width:100%;display:block;overflow:visible}
+.cell{cursor:pointer;outline:none}.tile{stroke:var(--paper);stroke-width:2}
+.cell:hover .tile,.cell:focus-visible .tile{stroke:var(--green);stroke-width:3}
+#map text{pointer-events:none;font-family:var(--mono);fill:#23332f;font-size:16px;letter-spacing:.01em}
+#map .where{font-size:14px;font-weight:600}#map .spot{fill:var(--paper);stroke:#68796e;stroke-width:2}
+#map .walked{fill:#0b6652;stroke:var(--paper);stroke-width:2}
+#map .value{font-weight:550;font-variant-numeric:tabular-nums;paint-order:stroke fill;stroke-width:6;stroke-linejoin:round}
+#pot{transition:transform .36s ease-in-out}
+.legend{flex-wrap:wrap;margin-top:11px;gap:6px 15px;font-size:13px;justify-content:start}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.swatch{width:72px;height:10px;background:linear-gradient(90deg,#c9dfe6,#e9ecda,#f5daa1,#edaf62)}
+.track{width:25px;border-top:3px solid #75857a}
+.actual{border-color:var(--green);border-top-width:5px}
+.tools .help{font-size:13px}.help{margin-top:6px}
+.settings{gap:6px;flex-direction:column;align-items:stretch}
+#range{font-family:var(--mono);font-size:15px;color:var(--green);margin-top:1px}
+.info{padding:15px 0 13px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:18px 0 12px}
+#act{font-size:25px;line-height:1.35;font-weight:600;color:var(--green)}
+#at{font:15px var(--mono)}
+#reason{min-height:48px;font-size:14px;margin-top:8px}
+.buttons{gap:9px;margin-top:14px}.buttons button:first-child{color:#fff;background:var(--green);border-color:var(--green);flex:1;font-weight:550}
+.buttons button:first-child:hover{background:#063e32}
+input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0}
+.check{display:flex;gap:7px;align-items:center;cursor:pointer}
+#runlog{border-block:1px solid var(--rule);padding:13px 0 16px}
+#runlog .line{align-items:baseline;flex-wrap:wrap}#dist{font:14px var(--mono)}
+#journey{margin-top:6px;line-height:1.8;font:15px/1.8 var(--mono);overflow-wrap:anywhere}
+details{margin-top:16px;font-size:14px}summary{cursor:pointer;font-weight:500;color:var(--ink)}
+details p{max-width:900px;margin-top:7px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr) 230px;gap:18px}aside{padding-left:18px}.legend{font-size:12px}#map .value{font-size:18px}.tools{flex-wrap:wrap}}
+@media(max-width:730px){main{width:92%}.layout{display:flex;flex-direction:column;gap:14px;margin-top:15px}header span{display:none}.tools .help{font-size:12px;margin:0}header p{font-size:13px}aside{border-left:0;border-top:1px solid var(--rule);padding:12px 0 0}.settings{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:start;gap:8px 10px}.info{padding:10px 0;margin:12px 0}#reason{min-height:0}#act{font-size:21px}#map .value{font-size:22px}#map .where{font-size:21px}.tools{margin-bottom:9px}.legend{gap:6px 10px}.swatch{width:46px}.help{font-size:13px}.buttons{margin-top:10px}#range{font-size:14px}#runlog{padding:10px 0}#journey{font-size:14px}#pot{transition-duration:.3s}}
+@media(prefers-reduced-motion:reduce){#pot{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>花盆会停在哪一格？</h1><p>从同一处出发，换一种花，看看它会往哪边走。</p></div><span>3 × 6　/　30 cm</span></header>
+<div class="layout">
+<section aria-label="格心路线与模拟光照">
+<div class="tools">
+<label>环境<select id="scene"><option value="normal">窗边日光</option><option value="shift">光斑左移</option><option value="dark">全场偏暗</option><option value="hot">全场过亮</option><option value="night">夜间</option></select></label>
+<span class="help">格内数字为模拟照度（lx）</span></div>
+<svg id="map" viewBox="0 0 720 360" role="group" aria-label="三行六列，选择起点。格内显示环境照度。">
+<g id="tiles"></g>
+<g pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path id="track" stroke="#74847b" stroke-width="3"/><path id="trail" stroke="#075b46" stroke-width="7"/>
+<g id="stops"></g><g id="values"></g>
+<g id="pot" transform="translate(300 60)">
+<circle r="32" fill="#fffdf5" stroke="#075b46" stroke-width="2.5"/>
+<path d="M-3 4 Q-5 -14 2 -19 M0 4 Q1 -7 14 -10 M-2 1 L-15 -9" stroke="#335d41" stroke-width="2.7"/>
+<path d="M-2 -6 Q-8 -19 7 -24 Q12 -10 -2 -6" fill="#428559"/>
+<path d="M-3 -2 Q-15 2 -22 -13 Q-5 -17 -3 -2" fill="#1b664b"/>
+<path d="M4 -2 Q7 -15 22 -13 Q19 1 4 -2" fill="#71a461"/>
+<path d="M-13 4H13L10 21H-10Z" fill="#b95d34"/>
+<path d="M-10 9H-1V20H-8Z" fill="#d78458"/><rect x="-15" y="1" width="30" height="6" rx="2" fill="#e49360"/>
+</g></g></svg>
+<div class="legend"><span>暗<i class="swatch"></i>亮</span><span><i class="track"></i>可走路线</span><span><i class="track actual"></i>已走路线</span><span>点格子选起点</span></div>
+</section>
+<aside>
+<div class="settings"><label for="kind">植物档案</label>
+<select id="kind"><option value="low">白掌　耐阴</option><option value="mid">秋海棠　中光</option><option value="high" selected>天竺葵　喜光</option></select>
+<output id="range" for="kind"></output></div>
+<section class="info" aria-live="polite" aria-atomic="true"><div class="line"><h2 id="act"></h2><span id="at"></span></div><p id="reason"></p></section>
+<label class="check"><input id="memory" type="checkbox" checked>参考最近一次巡测</label>
+<p id="memoryNote" class="help"></p>
+<div class="buttons"><button id="run">开始演示</button><button id="restart">回到起点</button></div>
+</aside>
+</div>
+<section id="runlog"><div class="line"><h2 id="record">停车记录</h2><span id="dist"></span></div><p id="journey"></p></section>
+<details><summary>实物如何作出决定？</summary>
+<p>图中给人看的是整个场地。车上只有一只照度计，每走到一格才知道这里现在多亮。白天持续偏暗就寻光，持续偏亮就避光。已达标就留在原地。演示略过等待时间，按格加速播放，不模拟电机、转弯和打滑。</p>
+<p>参考巡测时，先朝历史上最近的合格格位走。选“光斑左移”可观察旧记录与现场不同的情况。没有可用记录时按 A1 到 A2 的环线顺序搜索。每到一格都重新判断，第一次达标就停车。</p>
+<p>最多检查 18 个不同格位。如果全场不合适，优先选不过亮的位置中最亮的一格。若全部过亮则选最暗的一格。回到候选点复测后停车并提示，等待人工处理或冷却。夜间不启动。</p>
+<p>各档区间仅为逻辑演示参数，全部照度都是示例数据。需要用实际花盆、场地和光源校准。演示可离线使用，不连接或控制硬件。</p>
+</details>
+</main>
+<script>
+'use strict';
+/*MODEL*/
+function plan(start,lo,hi,now,history,night){
+  const steps=[start], n=18, fit=v=>Number.isFinite(v)&&v>=lo&&v<=hi;
+  if(night) return {steps,status:'night',searchEnd:0};
+  if(fit(now[start])) return {steps,status:'stay',searchEnd:0};
+  let dir=1;
+  for(let d=1;d<=n/2;d++){
+    if(fit(history[(start+d)%n])) break;
+    if(fit(history[(start-d+n)%n])){dir=-1;break}
+  }
+  for(let d=1;d<n;d++){
+    const i=(start+d*dir+n)%n;
+    steps.push(i);
+    if(fit(now[i])) return {steps,status:'fit',searchEnd:d};
+  }
+  const searchEnd=steps.length-1, last=steps[searchEnd];
+  const dist=i=>Math.min((i-last+n)%n,(last-i+n)%n);
+  const candidates=steps.filter(i=>now[i]<=hi);
+  const best=(candidates.length?candidates:steps.slice()).sort((a,b)=>
+    (candidates.length?now[b]-now[a]:now[a]-now[b]) || dist(a)-dist(b))[0];
+  dir=(best-last+n)%n<=n/2?1:-1;
+  for(let d=1;d<=dist(best);d++)steps.push((last+d*dir+n)%n);
+  return {steps,status:'fallback',searchEnd};
+}
+/*ENDMODEL*/
+const $=id=>document.getElementById(id);
+const loop='A1 A2 A3 A4 A5 A6 B6 C6 C5 B5 B4 C4 C3 B3 B2 C2 C1 B1'.split(' ');
+const profiles={low:[800,2200],mid:[3000,8000],high:[11000,20000]};
+const usual=[1400,2800,5000,8500,13000,17200,14600,11300,7400,10200,6800,4200,2600,3300,1900,1700,900,1200];
+const scenes={normal:usual,shift:[1300,14200,5000,4000,2100,1800,1300,1000,1200,1500,3800,3000,5200,8600,12500,11800,7400,2000],dark:usual.map(v=>Math.round(v/30)),hot:usual.map(v=>22000+v),night:usual.map(v=>Math.round(v/1500))};
+const point=i=>[60+120*(Number(loop[i][1])-1),60+120*('ABC'.indexOf(loop[i][0]))];
+const path=a=>a.map((i,k)=>(k?'L':'M')+point(i).join(' ')).join(' ');
+const num=n=>n.toLocaleString('en-US');
+const shade=v=>v<800?'#c7dce4':v<2400?'#d3e4e6':v<4000?'#e0e9df':v<6400?'#e9ecda':v<8500?'#f3e8c6':v<11000?'#f6dfb1':v<15000?'#f4cd8a':v<21000?'#efb468':'#eaa15b';
+let start=2, now, lo,hi, route, k=0,timer=null,finished=false;
+$('track').setAttribute('d',path(loop.map((_,i)=>i))+' Z');
+function pause(){clearInterval(timer);timer=null}
+function prepare(){
+  pause();k=0;finished=false;
+  now=scenes[$('scene').value];[lo,hi]=profiles[$('kind').value];
+  const hist=$('memory').checked?usual:Array(18).fill(null);
+  route=plan(start,lo,hi,now,hist,$('scene').value==='night');
+  $('range').textContent=num(lo)+'–'+num(hi)+' lx';
+  $('memoryNote').textContent=$('memory').checked?'用窗边日光的巡测记录选方向。沿途按实测值停车。':'没有近期记录，按 A1 到 A2 的环线方向逐格找。';
+  $('values').innerHTML=loop.map((_,i)=>{
+    const [x,y]=point(i);
+    return '<text class="value" text-anchor="end" x="'+(x+51)+'" y="'+(y+51)+'" stroke="'+shade(now[i])+'">'+num(now[i])+'</text>';
+  }).join('');
+  $('tiles').innerHTML=loop.map((id,i)=>{
+    const [x,y]=point(i);
+    return '<g class="cell" role="button" data-pos="'+i+'" tabindex="0" aria-pressed="'+(i===start)+'" aria-label="'+id+'，'+now[i]+' 勒克斯，设为起点" transform="translate('+x+' '+y+')"><rect class="tile" x="-60" y="-60" width="120" height="120" fill="'+shade(now[i])+'"/><text class="where" x="-50" y="-34">'+id+'</text></g>';
+  }).join('');
+  paint();
+}
+function paint(){
+  const {steps,status,searchEnd}=route, i=steps[k],v=now[i], played=steps.slice(0,k+1);
+  const intent=now[start]<lo?'寻光':'避光';
+  $('pot').setAttribute('transform','translate('+point(i).join(' ')+')');
+  $('trail').setAttribute('d',path(played));
+  $('stops').innerHTML=loop.map((_,j)=>'<circle class="'+(played.includes(j)?'walked':'spot')+'" cx="'+point(j)[0]+'" cy="'+point(j)[1]+'" r="5.4"/>').join('');
+  $('at').textContent=loop[i]+'  '+num(v)+' lx';
+  let a,r;
+  if(status==='night'){a='夜间休眠';r='当前不在运行时段，原地停留至白天。'}
+  else if(status==='stay'){a='原地停留';r='起点已在所选区间内，无需启动电机。'}
+  else if(finished&&status==='fit'){a='达标停车';r='在 '+loop[i]+' 复测合格，结束本次'+intent+'。'}
+  else if(finished){a='未达标';r='18 格均不合适。已停在'+(v>hi?'最暗处，仍需遮光。':'未超过上限的最亮处，仍需补光。')+'本轮结束。'}
+  else if(k>=searchEnd&&status==='fallback'){a='返回候选格';r='18 格都测过了。回到本轮较合适的位置复测。'}
+  else{a=(timer?'正在':k?'暂停':'准备')+intent;r='当前'+(v<lo?'低于下限':v>hi?'高于上限':'已达标')+'，下一格去 '+loop[steps[k+1]]+' 测光。'}
+  $('act').textContent=a;$('reason').textContent=r;
+  $('run').textContent=timer?'暂停':finished?'重新演示':k?'继续':'开始演示';
+  $('record').textContent='行走记录';
+  $('dist').textContent=k+' 格　'+(k*.3).toFixed(1)+' m';
+  $('journey').textContent=played.map(j=>loop[j]).join(' → ')+(k===0&&!finished?'　起点':'');
+}
+function advance(){
+  if(k<route.steps.length-1)k++;
+  if(k===route.steps.length-1){finished=true;pause()}
+  paint()
+}
+$('run').onclick=()=>{
+  if(timer){pause();paint();return}
+  if(finished){k=0;finished=false}
+  if(route.steps.length===1){advance();return}
+  timer=setInterval(advance,640);paint();
+};
+$('restart').onclick=prepare;
+for(const id of ['kind','scene','memory'])$(id).addEventListener('change',prepare);
+function setStart(e){
+  const t=e.target.closest('.cell');if(!t)return;
+  start=Number(t.dataset.pos);prepare();
+  if(e.type==='keydown')document.querySelector('[data-pos="'+start+'"]').focus();
+}
+$('tiles').addEventListener('click',setStart);
+$('tiles').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setStart(e)}});
+prepare();
+</script>
+</body>
+</html>
